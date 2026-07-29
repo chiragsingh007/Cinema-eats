@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinema In-Seat Snacks</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #121212; color: #fff; padding: 20px; }
+        .card { max-width: 400px; margin: 0 auto; background: #1e1e1e; padding: 20px; border-radius: 12px; }
+        h2 { color: #e50914; text-align: center; }
+        input { width: 92%; padding: 12px; margin: 10px 0 20px 0; background: #2b2b2b; color: #fff; border: 1px solid #444; border-radius: 6px; }
+        .menu-item { display: flex; justify-content: space-between; align-items: center; background: #282828; padding: 12px; margin-bottom: 10px; border-radius: 8px; }
+        button { background: #e50914; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .pay-btn { width: 100%; background: #28a745; padding: 14px; font-size: 16px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🎬 Cinema Snack Bar</h2>
+    <br>
+    <label><strong>Seat Number:</strong></label>
+    <input type="text" id="seatInput" placeholder="e.g. Screen 1 - Seat C12">
+
+    <div class="menu-item">
+        <span>🍿 Butter Popcorn (₹200)</span>
+        <button onclick="addToCart('Popcorn', 200)">Add</button>
+    </div>
+    <div class="menu-item">
+        <span>🥤 Cold Drink (₹150)</span>
+        <button onclick="addToCart('Cold Drink', 150)">Add</button>
+    </div>
+    <div class="menu-item">
+        <span>🧀 Loaded Nachos (₹250)</span>
+        <button onclick="addToCart('Nachos', 250)">Add</button>
+    </div>
+
+    <h4>Cart Total: ₹<span id="totalDisplay">0</span></h4>
+    <button class="pay-btn" onclick="sendOrder()">Pay via UPI & Place Order</button>
+</div>
+
+<script>
+    let cart = [];
+    let total = 0;
+
+    function addToCart(item, price) {
+        cart.push(item);
+        total += price;
+        document.getElementById('totalDisplay').innerText = total;
+    }
+
+    async function sendOrder() {
+        const seat = document.getElementById('seatInput').value.trim();
+        if (!seat) { alert('Please enter a seat number!'); return; }
+        if (cart.length === 0) { alert('Cart is empty!'); return; }
+
+        const response = await fetch('/api/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ seat: seat, items: cart, total: total })
+        });
+
+        if (response.ok) {
+            alert('Payment Successful! Order sent to kitchen.');
+            cart = []; total = 0;
+            document.getElementById('totalDisplay').innerText = '0';
+        }
+    }
+</script>
+</body>
+</html>
